@@ -5,4 +5,4 @@ TimeKeeper: src/*.c
 	gcc $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 clean:
-	rm -f Time_Keeper's_Trouble
+	rm -f TimeKeeper

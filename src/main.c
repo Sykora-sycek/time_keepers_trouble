@@ -254,8 +254,7 @@ void chceck_collisions_x(Player* player, Wall tiles[], int tile_ammount ){
 
 
 void change_time (Player* player){
-    if (IsKeyPressed(KEY_X))
-    {
+    if (IsKeyPressed(KEY_X)){
         if (player->time == present){
             player->time = past;
         }
@@ -281,6 +280,23 @@ void update_camera(Camera2D* camera, Player* player, Level* level){
 	    camera->target.y = level->level_size.y - camera->offset.y;
 }
 
+void volume_up(){
+    if (IsKeyPressed(KEY_K)){
+            if (GetMasterVolume() == 1){
+                return;
+            } else
+                SetMasterVolume(GetMasterVolume()+0.25);
+        }
+}
+
+void volume_down(){
+    if (IsKeyPressed(KEY_L)){
+        if (GetMasterVolume() == 0){
+            return;
+        } else
+            SetMasterVolume(GetMasterVolume()-0.25);
+    }
+}
 
 //CLAUDE's contributions
 void draw_bg_layer(BgLayer layer, Camera2D camera, Vector2 level_size){
