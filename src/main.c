@@ -3,6 +3,22 @@
 
 #include <stdio.h>
 
+// [ADDED] battery: handheld hardware headers
+#include <stdbool.h>
+
+#ifndef HANDHELD_BUILD
+#define HANDHELD_BUILD 0
+#endif
+
+#if HANDHELD_BUILD
+  #include <fcntl.h>
+  #include <sys/ioctl.h>
+  #include <linux/i2c-dev.h>
+  #include <unistd.h>
+  #include <gpiod.h>
+#endif
+// [END ADDED]
+
 const int hero_size = 16;
 const int scale_mult = 3;
 const int state_count = 4;
@@ -22,8 +38,6 @@ enum animation_type { onetime = 0, repeating = 1 };
 enum level_time {present, past, both};
 
 enum state {idle, going_up, going_down, running};
-//potential additions 
-//crouching
 
 // MENU
 typedef enum { SCENE_PLAYING, SCENE_PAUSED, SCENE_QUIT } Scene;
@@ -40,6 +54,19 @@ typedef enum { MENU_RESUME, MENU_QUIT, MENU_COUNT } MenuItem;
 #define BATT_SRC_SIZE 16
 #define HUD_SCALE     3      // 16 -> 48 px on screen
 #define HUD_MARGIN    8
+
+// [ADDED] battery: hardware constants
+#define I2C_BUS          "/dev/i2c-10"
+#define MAX17260_ADDR    0x36
+#define REG_REPSOC       0x06
+
+#define GPIO_CHIP        "/dev/gpiochip0"
+#define LINE_FLT         3
+#define LINE_CHG         4
+
+#define BATT_POLL_GAUGE  30.0f   // seconds between fuel gauge reads
+#define BATT_POLL_GPIO    0.5f   // seconds between charger GPIO reads
+// [END ADDED]
 
 typedef enum { BATT_NORMAL = 0, BATT_CHARGING = 1, BATT_FAULT = 2 } BatteryStatus;
 
@@ -367,12 +394,102 @@ void draw_pause_menu(Scene* scene, int* selected){
     }
 }
 
-Battery battery_read(void){
-    // TODO: replace with max17260_read.sh for percent,
-    //       GPIO4 (#CHG, low = charging) and GPIO3 (#FLT, low = fault)
-    static Battery b = { 100, BATT_NORMAL };
-    return b;
+// [ADDED] battery: hardware layer
+#if HANDHELD_BUILD
+
+static struct gpiod_line_request *chg_request = NULL;
+
+bool gpio_init(void){
+    struct gpiod_chip *chip = gpiod_chip_open(GPIO_CHIP);
+    if (!chip) return false;
+
+    struct gpiod_line_settings *settings = gpiod_line_settings_new();
+    gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_INPUT);
+
+    unsigned int offsets[2] = { LINE_FLT, LINE_CHG };
+    struct gpiod_line_config *lcfg = gpiod_line_config_new();
+    gpiod_line_config_add_line_settings(lcfg, offsets, 2, settings);
+
+    struct gpiod_request_config *rcfg = gpiod_request_config_new();
+    gpiod_request_config_set_consumer(rcfg, "timekeeper");
+
+    chg_request = gpiod_chip_request_lines(chip, rcfg, lcfg);
+
+    gpiod_request_config_free(rcfg);
+    gpiod_line_config_free(lcfg);
+    gpiod_line_settings_free(settings);
+    gpiod_chip_close(chip);
+
+    if (!chg_request) TraceLog(LOG_WARNING, "GPIO request failed");
+    return chg_request != NULL;
 }
+
+void gpio_close(void){
+    if (chg_request) gpiod_line_request_release(chg_request);
+}
+
+int read_charger_status(void){
+    if (!chg_request) return -1;
+
+    enum gpiod_line_value values[2];
+    unsigned int offsets[2] = { LINE_FLT, LINE_CHG };
+    if (gpiod_line_request_get_values_subset(chg_request, 2, offsets, values) < 0)
+        return -1;
+
+    if (values[0] == GPIOD_LINE_VALUE_INACTIVE) return BATT_FAULT;     // #FLT low = fault
+    if (values[1] == GPIOD_LINE_VALUE_INACTIVE) return BATT_CHARGING;  // #CHG low = charging
+    return BATT_NORMAL;
+}
+
+int battery_read_percent(void){
+    int fd = open(I2C_BUS, O_RDWR);
+    if (fd < 0) return -1;
+    if (ioctl(fd, I2C_SLAVE, MAX17260_ADDR) < 0){ close(fd); return -1; }
+
+    unsigned char reg = REG_REPSOC;
+    unsigned char buf[2];
+    int ok = (write(fd, &reg, 1) == 1) && (read(fd, buf, 2) == 2);
+    close(fd);
+    if (!ok) return -1;
+
+    int raw = buf[0] | (buf[1] << 8);
+    return (raw + 128) / 256;           // RepSOC LSB = 1/256 %
+}
+
+#else   // desktop stubs
+
+bool gpio_init(void){ return true; }
+void gpio_close(void){}
+int  read_charger_status(void){ return BATT_NORMAL; }
+
+int battery_read_percent(void){
+    // cycles 100/75/50/25/0 for testing; divisor matches BATT_POLL_GAUGE
+    // (with /3 every 30 s poll landed on the same value, so it always showed 100)
+    return 100 - ((int)(GetTime() / BATT_POLL_GAUGE) % 5) * 25;
+}
+
+#endif
+// [END ADDED]
+
+// [CHANGED] battery_read: stub replaced with cached polling of the hardware layer
+Battery battery_read(void){
+    static Battery cached = { 100, BATT_NORMAL };
+    static float next_gauge = 0.0f, next_gpio = 0.0f;
+    float now = GetTime();
+
+    if (now >= next_gauge){
+        next_gauge = now + BATT_POLL_GAUGE;
+        int p = battery_read_percent();
+        if (p >= 0) cached.percent = p;
+    }
+    if (now >= next_gpio){
+        next_gpio = now + BATT_POLL_GPIO;
+        int s = read_charger_status();
+        if (s >= 0) cached.status = (BatteryStatus)s;
+    }
+    return cached;
+}
+// [END CHANGED]
 
 int battery_column(int percent){
     if (percent >= 95) return 4;
@@ -412,6 +529,7 @@ int main (void){
 
     SetTargetFPS(60);
     SetExitKey(KEY_NULL);
+    gpio_init();                                    // [ADDED] battery
     Scene scene = SCENE_PLAYING;
     int menu_selected = MENU_RESUME;
 
@@ -631,7 +749,7 @@ int main (void){
     };
 
     //Battery
-    Battery battery = (Battery) {95, BATT_NORMAL};
+    Battery battery = battery_read();               // [CHANGED] was (Battery){95, BATT_NORMAL}
 
     // GAME LOOP
     while (!WindowShouldClose() && scene != SCENE_QUIT){
@@ -677,7 +795,7 @@ int main (void){
             // }
         }
 
-        battery_read();
+        battery = battery_read();                   // [CHANGED] result was discarded
 
 
         // DRAW 
@@ -710,8 +828,8 @@ int main (void){
             
         EndMode2D();
 
+        draw_battery(battery_status, battery);      // [CHANGED] moved before pause menu so the overlay dims it
         if (scene == SCENE_PAUSED) draw_pause_menu(&scene, &menu_selected);
-        draw_battery(battery_status, battery); 
 
         EndDrawing();
     }
@@ -728,6 +846,7 @@ int main (void){
     UnloadTexture(bg_close_past);
 
     UnloadTexture(battery_status);
+    gpio_close();                                   // [ADDED] battery
 
     UnloadSound(jump_sfx);
     UnloadMusicStream(bg_music);

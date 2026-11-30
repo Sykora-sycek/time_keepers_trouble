@@ -1,5 +1,5 @@
 CFLAGS  = -Wall -Wextra -O2 -DHANDHELD_BUILD=1
-LDFLAGS = -lraylib -lGLESv2 -lEGL -lgbm -ldrm -lm -lpthread -ldl -lrt
+LDFLAGS = -lraylib -lGLESv2 -lEGL -lgbm -ldrm -lm -lpthread -ldl -lrt -lgpiod
 
 TimeKeeper: src/*.c
 	gcc $(CFLAGS) $^ -o $@ $(LDFLAGS)
