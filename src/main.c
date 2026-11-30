@@ -112,8 +112,7 @@ void set_player_state(Player* player){
 }
 
 
-void animation_update(Animation* self){
-    float delta_time = GetFrameTime();
+void animation_update(Animation* self, float delta_time){
     self->duration_left -= delta_time;
 
     if( self->duration_left <= 0 ){
@@ -166,7 +165,7 @@ void reset_player(Player* player, Level* level){
     }
 }
 
-void move_player(Player* player){
+void move_player(Player* player, float delta_time){
     player->sprite.velocity.x = 0;
     if(IsKeyDown(KEY_RIGHT)){
         player->sprite.velocity.x += 150;
@@ -182,12 +181,12 @@ void move_player(Player* player){
     if (IsKeyPressed(KEY_A))
         player->input_buffer = input_buffer_value;
     else
-        player->input_buffer -= GetFrameTime();
+        player->input_buffer -= delta_time;
     
     if (player->on_ground)
         player->coyote_time = coyote_time_value;
     else
-        player->coyote_time -= GetFrameTime();
+        player->coyote_time -= delta_time;
 
     if (player->coyote_time > 0 && player->input_buffer > 0)
     {
@@ -204,16 +203,16 @@ void move_player(Player* player){
     }
 }
 
-void apply_velocity_x(Sprite* sprite){
-    sprite->dest_rect.x += sprite->velocity.x * GetFrameTime();
+void apply_velocity_x(Sprite* sprite, float delta_time){
+    sprite->dest_rect.x += sprite->velocity.x * delta_time;
     }
 
-void apply_velocity_y(Sprite* sprite){
-    sprite->dest_rect.y += sprite->velocity.y * GetFrameTime();
+void apply_velocity_y(Sprite* sprite, float delta_time){
+    sprite->dest_rect.y += sprite->velocity.y * delta_time;
 }
 
-void gravity(Player* player){
-    player->sprite.velocity.y += 1200 * GetFrameTime();
+void gravity(Player* player, float delta_time){
+    player->sprite.velocity.y += 1200 * delta_time;
     if (player->sprite.velocity.y > 600){
         player->sprite.velocity.y = 600;
     }
@@ -631,17 +630,19 @@ int main (void){
         }
 
         if (scene == SCENE_PLAYING){
+            float dt = fminf(GetFrameTime(), 1.0/30.0);
+
             //update section
-            move_player(&player);
-            gravity(&player);
+            move_player(&player, dt);
+            gravity(&player, dt);
             change_time(&player);
 
             reset_player(&player, &current_level);
 
             //after all updates, apply changes
-            apply_velocity_x(&player.sprite);
+            apply_velocity_x(&player.sprite, dt);
             chceck_collisions_x(&player, current_level.walls, current_level.wall_number); 
-            apply_velocity_y(&player.sprite);
+            apply_velocity_y(&player.sprite, dt);
             chceck_collisions_y(&player, current_level.walls, current_level.wall_number); 
 
             // change player state and update animations accordingly
@@ -649,7 +650,7 @@ int main (void){
             set_player_state(&player);
             if (player.state != prev)
                 animation_reset(&animations[player.state]);
-            animation_update(&animations[player.state]);
+            animation_update(&animations[player.state], dt);
 
             update_camera(&camera, &player, &current_level);
             UpdateMusicStream(bg_music);
