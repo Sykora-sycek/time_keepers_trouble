@@ -406,3 +406,14 @@ Makefile
 *.swo
 *.swn
 /build/compile_commands.json
+
+
+#custom additons
+TimeKeeper
+TimeKeeper_dbg
+run.log
+san.log
+*.o
+bin/
+build/obj/
+.vscode/

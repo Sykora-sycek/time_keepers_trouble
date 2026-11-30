@@ -155,7 +155,7 @@ void animation_reset(Animation* self){
 
 void reset_player(Player* player, Level* level){
     //temporary reset
-    if (IsKeyPressed(KEY_R)){
+    if (IsKeyPressed(KEY_Y)){
         player->sprite.dest_rect.x = level->player_spawn.x;
         player->sprite.dest_rect.y = level->player_spawn.y;
         player->sprite.velocity = (Vector2){ 0, 0 };
@@ -179,7 +179,7 @@ void move_player(Player* player){
     }
 
     //JUMP
-    if (IsKeyPressed(KEY_UP))
+    if (IsKeyPressed(KEY_A))
         player->input_buffer = input_buffer_value;
     else
         player->input_buffer -= GetFrameTime();
@@ -198,7 +198,7 @@ void move_player(Player* player){
     }
     
     // enables variable jump height
-    if (IsKeyReleased(KEY_UP) && player->sprite.velocity.y < 0)
+    if (IsKeyReleased(KEY_A) && player->sprite.velocity.y < 0)
     {
         player->sprite.velocity.y *= 0.2;
     }
@@ -255,7 +255,7 @@ void chceck_collisions_x(Player* player, Wall tiles[], int tile_ammount ){
 
 
 void change_time (Player* player){
-    if (IsKeyPressed(KEY_T))
+    if (IsKeyPressed(KEY_X))
     {
         if (player->time == present){
             player->time = past;
