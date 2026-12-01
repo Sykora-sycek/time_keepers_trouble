@@ -554,7 +554,10 @@ int main (void){
 
     // WINDOW MANAGEMENT 
     InitWindow(640, 480, "TimeKeeper's Trouble");
+    
+    #if HANDHELD_BUILD
     ToggleBorderlessWindowed();
+    #endif
 
     InitAudioDevice();
     SetMasterVolume(1);
