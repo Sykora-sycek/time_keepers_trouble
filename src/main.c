@@ -1,10 +1,7 @@
-#include "raylib.h"
 #include <math.h>
-
-#include <stdio.h>
-
-// [ADDED] battery: handheld hardware headers
 #include <stdbool.h>
+#include <stdio.h>
+#include "raylib.h"
 
 #ifndef HANDHELD_BUILD
 #define HANDHELD_BUILD 0
@@ -55,7 +52,7 @@ typedef enum { MENU_RESUME, MENU_QUIT, MENU_COUNT } MenuItem;
 #define HUD_SCALE     3      // 16 -> 48 px on screen
 #define HUD_MARGIN    8
 
-// [ADDED] battery: hardware constants
+// battery: hardware constants
 #define I2C_BUS          "/dev/i2c-10"
 #define MAX17260_ADDR    0x36
 #define REG_REPSOC       0x06
@@ -66,10 +63,8 @@ typedef enum { MENU_RESUME, MENU_QUIT, MENU_COUNT } MenuItem;
 
 #define BATT_POLL_GAUGE  30.0f   // seconds between fuel gauge reads
 #define BATT_POLL_GPIO    0.5f   // seconds between charger GPIO reads
-// [END ADDED]
 
-// [ADDED] gamepad: input wrappers (keyboard OR handheld PCB gamepad)
-// evdev -> raylib mapping per raylib rcore_drm.c:
+// Gamepad: input wrappers (keyboard OR handheld PCB gamepad)
 //   BTN_A -> RIGHT_FACE_DOWN, BTN_B -> RIGHT_FACE_RIGHT, BTN_X -> RIGHT_FACE_LEFT, BTN_Y -> RIGHT_FACE_UP
 //   BTN_TL -> LEFT_TRIGGER_1, BTN_TR -> RIGHT_TRIGGER_1, BTN_START -> MIDDLE_RIGHT, BTN_SELECT -> MIDDLE_LEFT
 #define PAD 0
@@ -95,7 +90,6 @@ static bool in_confirm_pressed(void){
 
 static bool in_menu_up(void)          { return IsKeyPressed(KEY_UP)     || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_LEFT_FACE_UP); }
 static bool in_menu_down(void)        { return IsKeyPressed(KEY_DOWN)   || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_LEFT_FACE_DOWN); }
-// [END ADDED]
 
 typedef enum { BATT_NORMAL = 0, BATT_CHARGING = 1, BATT_FAULT = 2 } BatteryStatus;
 
@@ -354,7 +348,7 @@ void volume_down(){
     }
 }
 
-//CLAUDE's contributions
+//CLAUDE contribution
 void draw_bg_layer(BgLayer layer, Camera2D camera, Vector2 level_size){
     // world coords at the top-left corner of the screen
     float cam_x = camera.target.x - camera.offset.x / camera.zoom;
@@ -423,7 +417,7 @@ void draw_pause_menu(Scene* scene, int* selected){
     }
 }
 
-// [ADDED] battery: hardware layer
+// Battery: hardware layer
 #if HANDHELD_BUILD
 
 static struct gpiod_line_request *chg_request = NULL;
@@ -496,11 +490,9 @@ int battery_read_percent(void){
     // (with /3 every 30 s poll landed on the same value, so it always showed 100)
     return 100 - ((int)(GetTime() / BATT_POLL_GAUGE) % 5) * 25;
 }
-
 #endif
-// [END ADDED]
 
-// [CHANGED] battery_read: stub replaced with cached polling of the hardware layer
+// Battery_read - cached polling of the hardware layer
 Battery battery_read(void){
     static Battery cached = { 100, BATT_NORMAL };
     static float next_gauge = 0.0f, next_gpio = 0.0f;
@@ -518,7 +510,6 @@ Battery battery_read(void){
     }
     return cached;
 }
-// [END CHANGED]
 
 int battery_column(int percent){
     if (percent >= 95) return 4;
@@ -550,7 +541,7 @@ int main (void){
 
     // WINDOW MANAGEMENT 
     InitWindow(640, 480, "TimeKeeper's Trouble");
-    //ToggleBorderlessWindowed();
+    ToggleBorderlessWindowed();
 
     InitAudioDevice();
     SetMasterVolume(1);
@@ -558,7 +549,7 @@ int main (void){
 
     SetTargetFPS(60);
     SetExitKey(KEY_NULL);
-    gpio_init();                                    // [ADDED] battery
+    gpio_init();
     Scene scene = SCENE_PLAYING;
     int menu_selected = MENU_RESUME;
 
@@ -567,9 +558,6 @@ int main (void){
     Texture2D player_going_up_texture = LoadTexture("asset_pack/hero_sprites/herochar_jump_up_anim_strip_3.png");
     Texture2D player_going_down_texture = LoadTexture("asset_pack/hero_sprites/herochar_jump_down_anim_strip_3.png");
     Texture2D player_running_texture = LoadTexture("asset_pack/hero_sprites/herochar_run_anim_strip_6.png");
-
-    // Texture2D background_present = LoadTexture("asset_pack/tiles_bgs/background.png");
-    // Texture2D background_past = LoadTexture("asset_pack/tiles_bgs/background_edited.png");
 
     Texture2D bg_far_present = LoadTexture("asset_pack/tiles_bgs/bg_0.png");
     Texture2D bg_far_past = LoadTexture("asset_pack/tiles_bgs/bg_0_past.png");
@@ -588,72 +576,6 @@ int main (void){
     //LEVELS
     Level current_level;
     Level level1 = (Level){
-        // .backgrounds[present] = background,
-        // .backgrounds[past] = background_edited,
-        
-        .wall_number = 10,
-        .walls = {
-                (Wall) {(Rectangle) {0, 0, 20, 720}, both},
-                (Wall){(Rectangle){0, 680, 1280, 40}, both},
-                (Wall){(Rectangle){1260, 0, 20, 720}, both},
-                (Wall){(Rectangle){361, 654, 99, 26}, both},
-                (Wall){(Rectangle){496, 571, 125, 20}, both},
-                (Wall){(Rectangle){826, 548, 53, 20}, both},
-                (Wall){(Rectangle){1130, 550, 150, 170}, both},
-
-                (Wall){(Rectangle){925, 535, 90, 20}, present},
-
-                (Wall){(Rectangle){677, 571, 90, 20}, past},
-                (Wall){(Rectangle){1027, 535, 90,20}, past}
-            },
-
-        .player_spawn = (Vector2) {86,170},
-        .level_goal = (Rectangle) {640, 1350, 48,48},
-
-        .level_size = (Vector2) {640*2, 480*1.5}
-    };
-    Level level2 = (Level){
-        // .backgrounds[present] = background,
-        // .backgrounds[past] = background_edited,
-        
-        .wall_number = 26,
-        .walls = {
-                (Wall){(Rectangle){0,0,20,720}, both},
-                (Wall){(Rectangle){0,680,2560,40}, both},
-                (Wall){(Rectangle){2540,0,20,720}, both},
-                (Wall){(Rectangle){205,654,99,26}, both},
-                (Wall){(Rectangle){340,571,125,20}, both},
-                (Wall){(Rectangle){707,548,53,20}, both},
-                (Wall){(Rectangle){1065,518,173,162}, both},
-                (Wall){(Rectangle){1295,518,53,20}, both},
-                (Wall){(Rectangle){1418,518,53,20}, both},
-                (Wall){(Rectangle){1541,518,53,20}, both},
-                (Wall){(Rectangle){1664,518,53,20}, both},
-                (Wall){(Rectangle){1757,518,117,162}, both},
-                (Wall){(Rectangle){1916,508,53,20}, both},
-                (Wall){(Rectangle){1977,454,53,20}, both},
-                (Wall){(Rectangle){2055,402,53,20}, both},
-                (Wall){(Rectangle){2145,364,53,20}, both},
-                (Wall){(Rectangle){2234,345,146,20}, both},
-                (Wall){(Rectangle){2145,272,95,20}, both},
-                (Wall){(Rectangle){2340,272,200,20}, both},
-                
-                (Wall){(Rectangle){841,518,90,20}, present},
-                (Wall){(Rectangle){1373,418,20,90}, present},
-                (Wall){(Rectangle){1619,418,20,90}, present},
-
-                (Wall){(Rectangle){546,571,90,20}, past},
-                (Wall){(Rectangle){943,518,90,20}, past},
-                (Wall){(Rectangle){1496,418,20,90}, past},
-                (Wall){(Rectangle){2240,272,100,20}, past}
-            },
-
-        .player_spawn = (Vector2) {82,626},
-        .level_goal = (Rectangle ){640, 1350, 48,48},
-
-        .level_size = (Vector2) {2560, 720}
-    };
-    Level level3 = (Level){
         .backgrounds[present][0] = (BgLayer) {bg_far_present, 0.25},
         .backgrounds[present][1] = (BgLayer) {bg_close_present, 0.55},
         .backgrounds[past][0] = (BgLayer) {bg_far_past, 0.25},
@@ -698,7 +620,7 @@ int main (void){
     };
 
     // temporary level select
-    current_level = level3;
+    current_level = level1;
 
     // CAMERA
     Camera2D camera = { 0 };
@@ -778,9 +700,7 @@ int main (void){
     };
 
     //Battery
-    Battery battery = battery_read();               // [CHANGED] was (Battery){95, BATT_NORMAL}
-    TraceLog(LOG_INFO, "GAMEPAD: available=%d name=%s", IsGamepadAvailable(PAD), GetGamepadName(PAD));
-
+    Battery battery = battery_read();
 
     // GAME LOOP
     while (!WindowShouldClose() && scene != SCENE_QUIT){
@@ -818,18 +738,13 @@ int main (void){
             animation_update(&animations[player.state], dt);
 
             update_camera(&camera, &player, &current_level);
-
-            //COLLISIONS WITH SCREEN EDGE
-            // if (player.sprite.dest_rect.y > GetScreenHeight() - player.sprite.dest_rect.height){
-            //     player.sprite.dest_rect.y = GetScreenHeight() - player.sprite.dest_rect.height;
-            // }
         }
 
-        volume_up();                                // [ADDED] gamepad: volume was never polled
+        volume_up();
         volume_down();
         UpdateMusicStream(bg_music);
 
-        battery = battery_read();                   // [CHANGED] result was discarded
+        battery = battery_read();
 
 
         // DRAW 
@@ -841,9 +756,8 @@ int main (void){
             draw_bg_layer(current_level.backgrounds[player.time][i], camera, current_level.level_size);
 
         BeginMode2D(camera);
-
-        // DrawTextureEx(current_level.backgrounds[player.time], (Vector2) {0,0}, 0, 1, RAYWHITE);
-        
+ 
+        // draw player
         Animation* anim = &animations[player.state];
         Rectangle player_frame = animation_frame(anim);
         player_frame.width *= player.sprite.dir;
@@ -862,11 +776,9 @@ int main (void){
             
         EndMode2D();
 
+        // draw battery symbol
         draw_battery(battery_status, battery);      // [CHANGED] moved before pause menu so the overlay dims it
         if (scene == SCENE_PAUSED) draw_pause_menu(&scene, &menu_selected);
-
-        int b = GetGamepadButtonPressed();
-        if (b != GAMEPAD_BUTTON_UNKNOWN) TraceLog(LOG_INFO, "GAMEPAD: button %d", b);
 
         EndDrawing();
     }
