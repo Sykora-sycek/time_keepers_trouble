@@ -554,22 +554,22 @@ int main (void){
     int menu_selected = MENU_RESUME;
 
     // LOAD TEXTURES 
-    Texture2D player_idle_texture = LoadTexture("asset_pack/hero_sprites/herochar_idle_anim_strip_4.png");
-    Texture2D player_going_up_texture = LoadTexture("asset_pack/hero_sprites/herochar_jump_up_anim_strip_3.png");
-    Texture2D player_going_down_texture = LoadTexture("asset_pack/hero_sprites/herochar_jump_down_anim_strip_3.png");
-    Texture2D player_running_texture = LoadTexture("asset_pack/hero_sprites/herochar_run_anim_strip_6.png");
+    Texture2D player_idle_texture = LoadTexture("assets/third_party/hero_sprites/herochar_idle_anim_strip_4.png");
+    Texture2D player_going_up_texture = LoadTexture("assets/third_party/hero_sprites/herochar_jump_up_anim_strip_3.png");
+    Texture2D player_going_down_texture = LoadTexture("assets/third_party/hero_sprites/herochar_jump_down_anim_strip_3.png");
+    Texture2D player_running_texture = LoadTexture("assets/third_party/hero_sprites/herochar_run_anim_strip_6.png");
 
-    Texture2D bg_far_present = LoadTexture("asset_pack/tiles_bgs/bg_0.png");
-    Texture2D bg_far_past = LoadTexture("asset_pack/tiles_bgs/bg_0_past.png");
+    Texture2D bg_far_present = LoadTexture("assets/third_party/tiles_bgs/bg_0.png");
+    Texture2D bg_far_past = LoadTexture("assets/own/tiles_bgs/bg_0_past.png");
     
-    Texture2D bg_close_present = LoadTexture("asset_pack/tiles_bgs/bg_1.png");
-    Texture2D bg_close_past = LoadTexture("asset_pack/tiles_bgs/bg_1_past.png"); 
+    Texture2D bg_close_present = LoadTexture("assets/third_party/tiles_bgs/bg_1.png");
+    Texture2D bg_close_past = LoadTexture("assets/own/tiles_bgs/bg_1_past.png"); 
 
-    Texture2D battery_status = LoadTexture("asset_pack/hud_elements/battery_status.png");
+    Texture2D battery_status = LoadTexture("assets/own/hud_elements/battery_status.png");
 
     // LOAD SOUNDS
-    jump_sfx = LoadSound("asset_pack/sound/jump-2.wav");
-    Music bg_music = LoadMusicStream("asset_pack/sound/piano_loops.wav");
+    jump_sfx = LoadSound("assets/own/sound/jump-2.wav");
+    Music bg_music = LoadMusicStream("assets/third_party/sound/piano_loops.wav");
     bg_music.looping = true;
     PlayMusicStream(bg_music);
 
