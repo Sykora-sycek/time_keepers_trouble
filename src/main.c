@@ -14,7 +14,6 @@
   #include <unistd.h>
   #include <gpiod.h>
 #endif
-// [END ADDED]
 
 const int hero_size = 16;
 const int scale_mult = 3;
@@ -154,7 +153,11 @@ typedef struct Animation{
 
 void set_player_state(Player* player){
     if (!player->on_ground)
-        player->state = (player->sprite.velocity.y < 0) ? going_up : going_down;
+        if (player->sprite.velocity.y < 0) {
+            player->state = going_up;
+        } else {
+            player->state = going_down;
+        }
     else if (player->sprite.velocity.x != 0)
         player->state = running;
     else 
@@ -777,7 +780,7 @@ int main (void){
         EndMode2D();
 
         // draw battery symbol
-        draw_battery(battery_status, battery);      // [CHANGED] moved before pause menu so the overlay dims it
+        draw_battery(battery_status, battery);
         if (scene == SCENE_PAUSED) draw_pause_menu(&scene, &menu_selected);
 
         EndDrawing();
@@ -795,7 +798,7 @@ int main (void){
     UnloadTexture(bg_close_past);
 
     UnloadTexture(battery_status);
-    gpio_close();                                   // [ADDED] battery
+    gpio_close();
 
     UnloadSound(jump_sfx);
     UnloadMusicStream(bg_music);
