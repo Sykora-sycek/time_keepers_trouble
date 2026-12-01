@@ -68,6 +68,35 @@ typedef enum { MENU_RESUME, MENU_QUIT, MENU_COUNT } MenuItem;
 #define BATT_POLL_GPIO    0.5f   // seconds between charger GPIO reads
 // [END ADDED]
 
+// [ADDED] gamepad: input wrappers (keyboard OR handheld PCB gamepad)
+// evdev -> raylib mapping per raylib rcore_drm.c:
+//   BTN_A -> RIGHT_FACE_DOWN, BTN_B -> RIGHT_FACE_RIGHT, BTN_X -> RIGHT_FACE_LEFT, BTN_Y -> RIGHT_FACE_UP
+//   BTN_TL -> LEFT_TRIGGER_1, BTN_TR -> RIGHT_TRIGGER_1, BTN_START -> MIDDLE_RIGHT, BTN_SELECT -> MIDDLE_LEFT
+#define PAD 0
+
+static bool in_left_down(void)        { return IsKeyDown(KEY_LEFT)      || IsGamepadButtonDown(PAD, GAMEPAD_BUTTON_LEFT_FACE_LEFT); }
+static bool in_right_down(void)       { return IsKeyDown(KEY_RIGHT)     || IsGamepadButtonDown(PAD, GAMEPAD_BUTTON_LEFT_FACE_RIGHT); }
+
+static bool in_jump_pressed(void)     { return IsKeyPressed(KEY_A)      || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_RIGHT_FACE_DOWN); }   /* BTN_A */
+static bool in_jump_released(void)    { return IsKeyReleased(KEY_A)     || IsGamepadButtonReleased(PAD, GAMEPAD_BUTTON_RIGHT_FACE_DOWN); }  /* BTN_A */
+
+static bool in_timeswap_pressed(void) { return IsKeyPressed(KEY_X) || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_RIGHT_FACE_UP); }   /* BTN_X / NORTH */
+static bool in_reset_pressed(void)    { return IsKeyPressed(KEY_Y) || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_RIGHT_FACE_LEFT); } /* BTN_Y / WEST  */
+static bool in_pause_pressed(void)    { return IsKeyPressed(KEY_ESCAPE) || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_MIDDLE_RIGHT); }      /* BTN_START (MENU) */
+
+static bool in_vol_up_pressed(void)   { return IsKeyPressed(KEY_K)      || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_LEFT_TRIGGER_1); }    /* BTN_TL */
+static bool in_vol_down_pressed(void) { return IsKeyPressed(KEY_L)      || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_RIGHT_TRIGGER_1); }   /* BTN_TR */
+
+static bool in_confirm_pressed(void){
+    return IsKeyPressed(KEY_ENTER)
+        || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_RIGHT_FACE_DOWN)   /* BTN_A */
+        || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_MIDDLE_LEFT);      /* BTN_SELECT */
+}
+
+static bool in_menu_up(void)          { return IsKeyPressed(KEY_UP)     || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_LEFT_FACE_UP); }
+static bool in_menu_down(void)        { return IsKeyPressed(KEY_DOWN)   || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_LEFT_FACE_DOWN); }
+// [END ADDED]
+
 typedef enum { BATT_NORMAL = 0, BATT_CHARGING = 1, BATT_FAULT = 2 } BatteryStatus;
 
 typedef struct Battery {
@@ -181,7 +210,7 @@ void animation_reset(Animation* self){
 
 void reset_player(Player* player, Level* level){
     //temporary reset
-    if (IsKeyPressed(KEY_Y)){
+    if (in_reset_pressed()){
         player->sprite.dest_rect.x = level->player_spawn.x;
         player->sprite.dest_rect.y = level->player_spawn.y;
         player->sprite.velocity = (Vector2){ 0, 0 };
@@ -194,18 +223,18 @@ void reset_player(Player* player, Level* level){
 
 void move_player(Player* player, float delta_time){
     player->sprite.velocity.x = 0;
-    if(IsKeyDown(KEY_RIGHT)){
+    if(in_right_down()){
         player->sprite.velocity.x += 150;
         player->sprite.dir = right;
     }
 
-    if(IsKeyDown(KEY_LEFT)){
+    if(in_left_down()){
         player->sprite.velocity.x -= 150;
         player->sprite.dir = left;
     }
 
     //JUMP
-    if (IsKeyPressed(KEY_A))
+    if (in_jump_pressed())
         player->input_buffer = input_buffer_value;
     else
         player->input_buffer -= delta_time;
@@ -224,7 +253,7 @@ void move_player(Player* player, float delta_time){
     }
     
     // enables variable jump height
-    if (IsKeyReleased(KEY_A) && player->sprite.velocity.y < 0)
+    if (in_jump_released() && player->sprite.velocity.y < 0)
     {
         player->sprite.velocity.y *= 0.2;
     }
@@ -281,7 +310,7 @@ void chceck_collisions_x(Player* player, Wall tiles[], int tile_ammount ){
 
 
 void change_time (Player* player){
-    if (IsKeyPressed(KEY_X)){
+    if (in_timeswap_pressed()){
         if (player->time == present){
             player->time = past;
         }
@@ -308,7 +337,7 @@ void update_camera(Camera2D* camera, Player* player, Level* level){
 }
 
 void volume_up(){
-    if (IsKeyPressed(KEY_K)){
+    if (in_vol_up_pressed()){
             if (GetMasterVolume() == 1){
                 return;
             } else
@@ -317,7 +346,7 @@ void volume_up(){
 }
 
 void volume_down(){
-    if (IsKeyPressed(KEY_L)){
+    if (in_vol_down_pressed()){
         if (GetMasterVolume() == 0){
             return;
         } else
@@ -369,8 +398,8 @@ void menu_button(Rectangle r, const char* label, bool selected){
 void draw_pause_menu(Scene* scene, int* selected){
     const char* labels[MENU_COUNT] = { "RESUME", "QUIT" };
 
-    if (IsKeyPressed(KEY_DOWN)) *selected = (*selected + 1) % MENU_COUNT;
-    if (IsKeyPressed(KEY_UP))   *selected = (*selected + MENU_COUNT - 1) % MENU_COUNT;
+    if (in_menu_down()) *selected = (*selected + 1) % MENU_COUNT;
+    if (in_menu_up())   *selected = (*selected + MENU_COUNT - 1) % MENU_COUNT;
 
     DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), (Color){0, 0, 0, 150});
 
@@ -386,7 +415,7 @@ void draw_pause_menu(Scene* scene, int* selected){
         menu_button(r, labels[i], i == *selected);
     }
 
-    if (IsKeyPressed(KEY_ENTER)){
+    if (in_confirm_pressed()){
         switch (*selected){
             case MENU_RESUME: *scene = SCENE_PLAYING; break;
             case MENU_QUIT:   *scene = SCENE_QUIT;    break;
@@ -750,11 +779,13 @@ int main (void){
 
     //Battery
     Battery battery = battery_read();               // [CHANGED] was (Battery){95, BATT_NORMAL}
+    TraceLog(LOG_INFO, "GAMEPAD: available=%d name=%s", IsGamepadAvailable(PAD), GetGamepadName(PAD));
+
 
     // GAME LOOP
     while (!WindowShouldClose() && scene != SCENE_QUIT){
 
-        if (IsKeyPressed(KEY_ESCAPE)){
+        if (in_pause_pressed()){
             if (scene == SCENE_PLAYING){
                 scene = SCENE_PAUSED;
                 menu_selected = MENU_RESUME;
@@ -787,13 +818,16 @@ int main (void){
             animation_update(&animations[player.state], dt);
 
             update_camera(&camera, &player, &current_level);
-            UpdateMusicStream(bg_music);
 
             //COLLISIONS WITH SCREEN EDGE
             // if (player.sprite.dest_rect.y > GetScreenHeight() - player.sprite.dest_rect.height){
             //     player.sprite.dest_rect.y = GetScreenHeight() - player.sprite.dest_rect.height;
             // }
         }
+
+        volume_up();                                // [ADDED] gamepad: volume was never polled
+        volume_down();
+        UpdateMusicStream(bg_music);
 
         battery = battery_read();                   // [CHANGED] result was discarded
 
@@ -830,6 +864,9 @@ int main (void){
 
         draw_battery(battery_status, battery);      // [CHANGED] moved before pause menu so the overlay dims it
         if (scene == SCENE_PAUSED) draw_pause_menu(&scene, &menu_selected);
+
+        int b = GetGamepadButtonPressed();
+        if (b != GAMEPAD_BUTTON_UNKNOWN) TraceLog(LOG_INFO, "GAMEPAD: button %d", b);
 
         EndDrawing();
     }
