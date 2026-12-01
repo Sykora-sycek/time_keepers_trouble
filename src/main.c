@@ -132,6 +132,7 @@ typedef struct Level{
     Wall walls[max_wall_count];         // list of all walls for all states (past, present and both)
     Vector2 player_spawn;               // player spawn location
     Rectangle level_goal;               // getting here completes the level 
+    Texture2D goal_texture;             // sprite drawn at level_goal
     Vector2 level_size;                 // level bounds for camera locking
 } Level;
 
@@ -205,17 +206,26 @@ void animation_reset(Animation* self){
 
 
 
+void respawn_player(Player* player, Level* level){
+    player->sprite.dest_rect.x = level->player_spawn.x;
+    player->sprite.dest_rect.y = level->player_spawn.y;
+    player->sprite.velocity = (Vector2){ 0, 0 };
+    player->on_ground = false;
+    player->state = idle;
+    player->input_buffer = 0;
+    player->coyote_time = 0;
+}
+
 void reset_player(Player* player, Level* level){
     //temporary reset
-    if (in_reset_pressed()){
-        player->sprite.dest_rect.x = level->player_spawn.x;
-        player->sprite.dest_rect.y = level->player_spawn.y;
-        player->sprite.velocity = (Vector2){ 0, 0 };
-        player->on_ground = false;
-        player->state = idle;
-        player->input_buffer = 0;
-        player->coyote_time = 0;
-    }
+    if (in_reset_pressed())
+        respawn_player(player, level);
+}
+
+void check_goal(Player* player, Level* level){
+    //temporary: reaching the goal sends the player back to spawn
+    if (CheckCollisionRecs(player->sprite.dest_rect, level->level_goal))
+        respawn_player(player, level);
 }
 
 void move_player(Player* player, float delta_time){
@@ -570,6 +580,8 @@ int main (void){
 
     Texture2D battery_status = LoadTexture("assets/own/hud_elements/battery_status.png");
 
+    Texture2D goal_flag = LoadTexture("assets/own/sprites/goal_flag.png");
+
     // LOAD SOUNDS
     jump_sfx = LoadSound("assets/own/sound/jump-2.wav");
     Music bg_music = LoadMusicStream("assets/third_party/sound/piano_loops.wav");
@@ -618,6 +630,7 @@ int main (void){
 
         .player_spawn = (Vector2) {82,626},
         .level_goal = (Rectangle) {2343,178, 48, 48},
+        .goal_texture = goal_flag,
 
         .level_size = (Vector2) {2560, 720}
     };
@@ -732,6 +745,7 @@ int main (void){
             chceck_collisions_x(&player, current_level.walls, current_level.wall_number); 
             apply_velocity_y(&player.sprite, dt);
             chceck_collisions_y(&player, current_level.walls, current_level.wall_number); 
+            check_goal(&player, &current_level);
 
             // change player state and update animations accordingly
             enum state prev = player.state;
@@ -759,6 +773,10 @@ int main (void){
             draw_bg_layer(current_level.backgrounds[player.time][i], camera, current_level.level_size);
 
         BeginMode2D(camera);
+
+        // draw goal
+        Texture2D goal_tex = current_level.goal_texture;
+        DrawTexturePro(goal_tex, (Rectangle){0, 0, goal_tex.width, goal_tex.height}, current_level.level_goal, (Vector2){0,0}, 0.0, RAYWHITE);
  
         // draw player
         Animation* anim = &animations[player.state];
@@ -798,6 +816,7 @@ int main (void){
     UnloadTexture(bg_close_past);
 
     UnloadTexture(battery_status);
+    UnloadTexture(goal_flag);
     gpio_close();
 
     UnloadSound(jump_sfx);
