@@ -59,5 +59,5 @@ Makefile.drm    handheld build
 ## Credits
 
 - Hero sprites, tiles and backgrounds: [o_lobster](https://o-lobster.itch.io/), in `assets/third_party/`
-- Background music: [josefpres on Freesound](https://freesound.org/people/josefpres/sounds/882749/)
+- Background music: Piano loops 006 efect octave long loop 120 bpm by josefpres -- https://freesound.org/s/882749/ -- License: Creative Commons 0
 - Project scaffolding based on [raylib-quickstart](https://github.com/raylib-extras/raylib-quickstart) by Jeffery Myers (CC0)
