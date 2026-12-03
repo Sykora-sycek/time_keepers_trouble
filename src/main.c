@@ -71,11 +71,11 @@ typedef enum { MENU_RESUME, MENU_QUIT, MENU_COUNT } MenuItem;
 static bool in_left_down(void)        { return IsKeyDown(KEY_LEFT)      || IsGamepadButtonDown(PAD, GAMEPAD_BUTTON_LEFT_FACE_LEFT); }
 static bool in_right_down(void)       { return IsKeyDown(KEY_RIGHT)     || IsGamepadButtonDown(PAD, GAMEPAD_BUTTON_LEFT_FACE_RIGHT); }
 
-static bool in_jump_pressed(void)     { return IsKeyPressed(KEY_A)      || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_RIGHT_FACE_DOWN); }   /* BTN_A */
-static bool in_jump_released(void)    { return IsKeyReleased(KEY_A)     || IsGamepadButtonReleased(PAD, GAMEPAD_BUTTON_RIGHT_FACE_DOWN); }  /* BTN_A */
+static bool in_jump_pressed(void)     { return IsKeyPressed(KEY_X)      || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_RIGHT_FACE_DOWN); }   /* BTN_A */
+static bool in_jump_released(void)    { return IsKeyReleased(KEY_X)     || IsGamepadButtonReleased(PAD, GAMEPAD_BUTTON_RIGHT_FACE_DOWN); }  /* BTN_A */
 
-static bool in_timeswap_pressed(void) { return IsKeyPressed(KEY_X) || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_RIGHT_FACE_UP); }   /* BTN_X / NORTH */
-static bool in_reset_pressed(void)    { return IsKeyPressed(KEY_Y) || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_RIGHT_FACE_LEFT); } /* BTN_Y / WEST  */
+static bool in_timeswap_pressed(void) { return IsKeyPressed(KEY_Z) || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_RIGHT_FACE_LEFT); }   /* BTN_X / WEST */
+static bool in_reset_pressed(void)    { return IsKeyPressed(KEY_C) || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_RIGHT_FACE_UP); } /* BTN_Y / NORTH  */
 static bool in_pause_pressed(void)    { return IsKeyPressed(KEY_ESCAPE) || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_MIDDLE_RIGHT); }      /* BTN_START (MENU) */
 
 static bool in_vol_up_pressed(void)   { return IsKeyPressed(KEY_K)      || IsGamepadButtonPressed(PAD, GAMEPAD_BUTTON_LEFT_TRIGGER_1); }    /* BTN_TL */
