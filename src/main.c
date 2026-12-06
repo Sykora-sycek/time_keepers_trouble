@@ -800,6 +800,7 @@ int main (void){
             
         EndMode2D();
 
+        DrawText(TextFormat("%d FPS", GetFPS()), 10, 10, 20, BLACK);
         // draw battery symbol
         draw_battery(battery_status, battery);
         if (scene == SCENE_PAUSED) draw_pause_menu(&scene, &menu_selected);
