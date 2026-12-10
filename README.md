@@ -61,3 +61,12 @@ Makefile.drm    handheld build
 - Hero sprites, tiles and backgrounds: ["Platformer/Metroidvania Asset Pack"](https://o-lobster.itch.io/platformmetroidvania-pixel-art-asset-pack) by [o_lobster](https://o-lobster.itch.io/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in `assets/third_party/`
 - Background music: Piano loops 006 efect octave long loop 120 bpm by josefpres -- https://freesound.org/s/882749/ -- License: Creative Commons 0
 - Project scaffolding based on [raylib-quickstart](https://github.com/raylib-extras/raylib-quickstart) by Jeffery Myers (CC0)
+
+## License
+
+The source code and everything in `assets/own/` are released under the MIT license (see [LICENSE](LICENSE)).
+
+`assets/third_party/` is not covered by the MIT license. Its files keep their own licenses:
+
+- o_lobster's "Platformer/Metroidvania Asset Pack" (`hero_sprites/`, `tiles_bgs/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Background music by josefpres (`sound/`): [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
