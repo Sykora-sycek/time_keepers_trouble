@@ -2,6 +2,8 @@
 
 A 2D platformer written in C with [raylib](https://www.raylib.com/), in which you swap between the present and the past. It runs on desktop Linux and on a custom handheld (DRM/KMS, no window system).
 
+The game was made as part of the bachelor thesis "Development of Embedded Linux Game Console" at the Prague University of Economics and Business, Faculty of Informatics and Statistics. The design files for the console (KiCad and 3D models) are in a separate repository: [CM5_Handheld](https://github.com/Sykora-sycek/CM5_Handheld).
+
 ## Controls
 
 | Action            | Keyboard   | Gamepad          |
@@ -37,7 +39,7 @@ Run it from the repository root so that the `assets/` paths resolve:
 
 ### Handheld (DRM)
 
-`Makefile.drm` builds against a system-installed raylib compiled for `PLATFORM_DRM` and enables the hardware-specific code (`HANDHELD_BUILD=1`): reading the battery from a MAX17260 fuel gauge over I2C and a GPIO fault line via libgpiod.
+`Makefile.drm` builds against a system-installed raylib compiled for `PLATFORM_DRM` and enables the hardware-specific code (`HANDHELD_BUILD=1`): reading the battery from a MAX17260 fuel gauge over I2C and a GPIO fault line via libgpiod. The hardware itself is documented in [CM5_Handheld](https://github.com/Sykora-sycek/CM5_Handheld).
 
 Dependencies: raylib (DRM build), `libgbm`, `libdrm`, `libEGL`, `libGLESv2`, `libgpiod`.
 
