@@ -58,6 +58,6 @@ Makefile.drm    handheld build
 
 ## Credits
 
-- Hero sprites, tiles and backgrounds: [o_lobster](https://o-lobster.itch.io/), in `assets/third_party/`
+- Hero sprites, tiles and backgrounds: ["Platformer/Metroidvania Asset Pack"](https://o-lobster.itch.io/platformmetroidvania-pixel-art-asset-pack) by [o_lobster](https://o-lobster.itch.io/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in `assets/third_party/`
 - Background music: Piano loops 006 efect octave long loop 120 bpm by josefpres -- https://freesound.org/s/882749/ -- License: Creative Commons 0
 - Project scaffolding based on [raylib-quickstart](https://github.com/raylib-extras/raylib-quickstart) by Jeffery Myers (CC0)
