@@ -7,9 +7,9 @@ A 2D platformer written in C with [raylib](https://www.raylib.com/), in which yo
 | Action            | Keyboard   | Gamepad          |
 |-------------------|------------|------------------|
 | Move              | ← / →      | D-pad left/right |
-| Jump              | A          | A (south)        |
-| Swap time         | X          | X (north)        |
-| Reset             | Y          | Y (west)         |
+| Jump              | X          | A (south)        |
+| Swap time         | Z          | X (west)         |
+| Reset             | C          | Y (north)        |
 | Pause menu        | Esc        | Start            |
 | Menu navigate     | ↑ / ↓      | D-pad up/down    |
 | Menu confirm      | Enter      | A / Select       |
